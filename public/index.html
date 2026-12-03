@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Visor personal de disponibilidad de sillas de Copetran" />
+    <title>Copetran · Disponibilidad de sillas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23006bb1%27/%3E%3Cpath d=%27M18 18h28v28H18z%27 fill=%27white%27/%3E%3Cpath d=%27M22 22h8v8h-8zm12 0h8v8h-8zM22 34h8v8h-8zm12 0h8v8h-8z%27 fill=%27%23006bb1%27/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <button id="home-button" class="button secondary home-button" type="button" aria-label="Ir al buscador">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" />
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <div class="header-content">
+        <p class="eyebrow">Proyecto personal</p>
+        <h1>Disponibilidad de sillas</h1>
+        <p class="subtitle">Consulta cómo se va llenando el bus de Copetran.</p>
+      </div>
+      <div class="header-badge">Copetran</div>
+    </header>
+
+    <main>
+      <section id="search-section" class="card search-card" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Paso 1</p>
+            <h2 id="search-title">Busca tu viaje</h2>
+          </div>
+        </div>
+
+        <form id="search-form" class="search-form">
+          <div class="station-field">
+            <label for="origin">Origen</label>
+            <div class="station-autocomplete">
+              <input
+                id="origin"
+                type="text"
+                placeholder="Escribe una ciudad"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="origin-options"
+                aria-expanded="false"
+                required
+                disabled
+              />
+              <div id="origin-options" class="station-options" role="listbox" aria-label="Ciudades de origen" hidden></div>
+            </div>
+          </div>
+          <div class="station-field">
+            <label for="destination">Destino</label>
+            <div class="station-autocomplete">
+              <input
+                id="destination"
+                type="text"
+                placeholder="Escribe una ciudad"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="destination-options"
+                aria-expanded="false"
+                required
+                disabled
+              />
+              <div id="destination-options" class="station-options" role="listbox" aria-label="Ciudades de destino" hidden></div>
+            </div>
+          </div>
+          <label>
+            <span>Fecha de salida</span>
+            <input id="departure-date" type="date" required />
+          </label>
+          <button id="search-button" class="button primary" type="submit" disabled>Buscar viajes</button>
+        </form>
+        <p id="search-status" class="status" role="status"></p>
+      </section>
+
+      <section id="trips-section" class="card hidden" aria-labelledby="trips-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Paso 2</p>
+            <h2 id="trips-title">Elige tu bus</h2>
+          </div>
+          <p id="trips-count" class="muted"></p>
+        </div>
+        <div id="trips-list" class="trips-list"></div>
+      </section>
+
+      <section id="trip-section" class="card hidden" aria-labelledby="trip-title">
+        <div class="section-heading trip-heading">
+          <div>
+            <p class="eyebrow">Paso 3</p>
+            <h2 id="trip-title">Mapa de sillas</h2>
+            <p id="trip-summary" class="trip-summary"></p>
+          </div>
+          <button id="refresh-button" class="button secondary" type="button">Actualizar ahora</button>
+        </div>
+
+        <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+        <div class="trip-toolbar">
+          <div class="stat-grid">
+            <div class="stat available-stat">
+              <span>Disponibles</span>
+              <strong id="available-count">—</strong>
+            </div>
+            <div class="stat busy-stat">
+              <span>No disponibles</span>
+              <strong id="busy-count">—</strong>
+            </div>
+            <div class="stat total-stat">
+              <span>Total</span>
+              <strong id="total-count">—</strong>
+            </div>
+          </div>
+          <label class="refresh-control">
+            <span>Actualizar cada</span>
+            <select id="refresh-interval">
+              <option value="10">10 segundos</option>
+              <option value="20" selected>20 segundos</option>
+              <option value="30">30 segundos</option>
+              <option value="60">60 segundos</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="legend" aria-label="Leyenda del mapa">
+          <span><i class="legend-dot available"></i>Disponible</span>
+          <span><i class="legend-dot busy"></i>No disponible</span>
+          <span><i class="legend-dot mine"></i>Mi silla</span>
+        </div>
+
+        <p class="hint">Haz clic en una silla para marcarla como la tuya.</p>
+        <div id="bus-map" class="bus-map" aria-live="polite"></div>
+        <p id="last-updated" class="last-updated"></p>
+        <p class="disclaimer">La disponibilidad puede cambiar. “No disponible” incluye sillas vendidas, reservadas o bloqueadas.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Visor no oficial para uso personal. No está afiliado a Copetran ni a Pinbus.</p>
+    </footer>
+  </body>
+</html>
